@@ -1,50 +1,50 @@
 <?php
 
 // ============================================
-// PELAGO ROV - DATABASE CONFIGURATION
-// Supports XAMPP and Docker
-// ============================================
-
-define('DB_HOST', 'sql303.infinityfree.com'); // paste your exact MySQL Host Name
-define('DB_NAME', 'if0_43554991_Pelago_DB');     // your MySQL DB Name
-define('DB_USER', 'if0_43554991');            // your MySQL User Name
-define('DB_PASS', '0126navarez');   // paste the password from Account Details
-
-// ============================================
-// SESSION CONFIGURATION
+// PELAGO ROV - SELF-CONTAINED SQLITE CONFIG
+// Matches login.php schema & queries directly
 // ============================================
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'httponly' => true,
         'samesite' => 'Lax',
-        'secure'   => !empty($_SERVER['HTTPS'])
-                     && $_SERVER['HTTPS'] !== 'off',
+        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
     ]);
-
     session_start();
 }
 
 // ============================================
-// DATABASE CONNECTION
+// DATABASE CONNECTION (SQLite)
 // ============================================
 
 function db(): PDO {
     static $pdo = null;
 
     if ($pdo === null) {
-        $pdo = new PDO(
-            'mysql:host=' . DB_HOST .
-            ';dbname=' . DB_NAME .
-            ';charset=utf8mb4',
-            DB_USER,
-            DB_PASS,
-            [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]
-        );
+        $dbPath = sys_get_temp_dir() . '/pelago.sqlite';
+        $pdo = new PDO('sqlite:' . $dbPath, null, null, [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ]);
+
+        // Add MySQL-compatible NOW() function so login.php works untouched
+        $pdo->sqliteCreateFunction('NOW', static fn(): string => gmdate('Y-m-d H:i:s'), 0);
+
+        // Auto-create users table matching login.php columns
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
+                status TEXT NOT NULL DEFAULT 'active',
+                last_login DATETIME DEFAULT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            )
+        ");
     }
 
     return $pdo;
@@ -55,11 +55,7 @@ function db(): PDO {
 // ============================================
 
 function e(?string $s): string {
-    return htmlspecialchars(
-        (string)$s,
-        ENT_QUOTES,
-        'UTF-8'
-    );
+    return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }
 
 // ============================================
@@ -68,9 +64,7 @@ function e(?string $s): string {
 
 function csrf_field(): string {
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
-
-    return '<input type="hidden" name="csrf" value="' .
-        e($_SESSION['csrf']) . '">';
+    return '<input type="hidden" name="csrf" value="' . e($_SESSION['csrf']) . '">';
 }
 
 function check_csrf(): void {
@@ -98,10 +92,7 @@ function current_user(): ?array {
         return $cache = null;
     }
 
-    $st = db()->prepare(
-        'SELECT id, name, email, role, status FROM users WHERE id = ?'
-    );
-
+    $st = db()->prepare('SELECT id, name, email, role, status FROM users WHERE id = ?');
     $st->execute([$_SESSION['uid']]);
     $row = $st->fetch();
 
@@ -120,12 +111,10 @@ function current_user(): ?array {
 
 function require_login(): array {
     $u = current_user();
-
     if (!$u) {
         header('Location: login.php');
         exit;
     }
-
     return $u;
 }
 
@@ -135,11 +124,9 @@ function require_login(): array {
 
 function require_admin(): array {
     $u = require_login();
-
     if ($u['role'] !== 'admin') {
         header('Location: map.php');
         exit;
     }
-
     return $u;
 }
