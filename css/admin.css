@@ -1,0 +1,19 @@
+.bar input{padding:10px 14px;min-width:240px;border-radius:8px;border:1px solid #28617d;background:#081724;color:#eaf5ff;font:13px Arial,sans-serif}
+.bar input:focus{outline:none;border-color:#00b8d9}
+.adminwrap{padding:0 12px 24px}
+.tablebox{overflow-x:auto;background:#10283a;border:1px solid #23445a;border-radius:12px}
+.utable{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+.utable th{text-align:left;font-size:10px;letter-spacing:.08em;color:#8caec4;padding:12px 14px;border-bottom:1px solid #23445a}
+.utable td{padding:12px 14px;border-bottom:1px solid #1a384e;vertical-align:middle}
+.utable tr:last-child td{border-bottom:0}
+.utable tr:hover td{background:rgba(0,184,217,.05)}
+.utable select{background:#081724;color:#eaf5ff;border:1px solid #28617d;border-radius:6px;padding:6px 8px;font:12px Arial,sans-serif}
+.utable select:disabled,.utable button:disabled{opacity:.45;cursor:not-allowed}
+.utable button{width:auto;padding:6px 12px;margin:0 4px 0 0;font-size:12px}
+.utable .dim{color:#8caec4;font-size:12px}
+.pill{display:inline-block;font-size:11px;font-weight:bold;padding:4px 10px;border-radius:99px}
+.pill.active{background:rgba(74,222,128,.12);color:#4ade80;border:1px solid #4ade80}
+.pill.disabled{background:rgba(251,113,133,.12);color:#fb7185;border:1px solid #fb7185}
+.me{color:#00b8d9;font-size:11px;margin-left:6px}
+.hint{padding:12px 14px}
+.inl{display:inline-block;margin:0}

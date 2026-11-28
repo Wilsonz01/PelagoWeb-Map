@@ -1,0 +1,37 @@
+
+services:
+  web:
+    build: .
+    container_name: pelago-web
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: pelago
+      DB_USER: pelago_user
+      DB_PASSWORD: Pelago_ChangeMe2026!
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: pelago-database
+    environment:
+      MYSQL_ROOT_PASSWORD: Root_ChangeMe2026!
+      MYSQL_DATABASE: pelago
+      MYSQL_USER: pelago_user
+      MYSQL_PASSWORD: Pelago_ChangeMe2026!
+    volumes:
+      - pelago_db:/var/lib/mysql
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pelago_db:
